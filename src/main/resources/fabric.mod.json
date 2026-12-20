@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "killaura",
+  "version": "${version}",
+  "name": "KillAura",
+  "description": "Auto-attack mobs. Toggle with K.",
+  "authors": ["dj"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.dj.killaura.KillAuraMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "fabric-api": "*",
+    "minecraft": "~1.21.3",
+    "java": ">=21"
+  }
+}
