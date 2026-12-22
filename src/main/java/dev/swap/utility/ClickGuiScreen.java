@@ -120,9 +120,6 @@ public class ClickGuiScreen extends Screen {
 
     private void toggleXray() {
         SwapUtilityClient.xrayEnabled = !SwapUtilityClient.xrayEnabled;
-        if (this.minecraft != null && this.minecraft.levelRenderer != null) {
-            this.minecraft.levelRenderer.allChanged();
-        }
     }
 
     private void cycleSpeedMode() {
