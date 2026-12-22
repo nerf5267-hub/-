@@ -2,18 +2,22 @@
   "schemaVersion": 1,
   "id": "killaura",
   "version": "${version}",
-  "name": "KillAura",
-  "description": "Auto-attack mobs. Toggle with K.",
-  "authors": ["dj"],
+  "name": "SwapUtility",
+  "description": "Client utility menu on Right Shift for Minecraft 26.3.",
+  "authors": [
+    "Nerf5267"
+  ],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": ["com.dj.killaura.KillAuraMod"]
+    "client": [
+      "dev.swap.utility.SwapUtilityClient"
+    ]
   },
   "depends": {
-    "fabricloader": ">=0.19.5",
-    "fabric-api": "*",
-    "minecraft": "~26.3",
+    "fabricloader": ">=0.20.1",
+    "minecraft": ">=26.3",
+    "fabric-api": ">=0.165.0",
     "java": ">=25"
   }
 }
