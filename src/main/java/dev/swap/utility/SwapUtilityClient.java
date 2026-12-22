@@ -1,12 +1,8 @@
 package dev.swap.utility;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -23,71 +19,15 @@ public final class SwapUtilityClient implements ClientModInitializer {
     private static final double KILL_AURA_RANGE = 4.2;
     private static int attackCooldownTicks = 0;
 
-    private static KeyMapping openMenuKey;
-    private static KeyMapping toggleKillAuraKey;
-    private static KeyMapping toggleFullBrightKey;
-    private static KeyMapping toggleXrayKey;
-    private static KeyMapping toggleSpeedKey;
-    private static KeyMapping cycleSpeedModeKey;
-
     @Override
     public void onInitializeClient() {
-        KeyMapping.Category category = new KeyMapping.Category(
-            Identifier.fromNamespaceAndPath("swaputility", "main")
-        );
-
-        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-            "key.swaputility.menu", InputConstants.Type.KEYSYM, InputConstants.KEY_RIGHT_SHIFT, category
-        ));
-        toggleKillAuraKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-            "key.swaputility.killaura", InputConstants.Type.KEYSYM, InputConstants.KEY_R, category
-        ));
-        toggleFullBrightKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-            "key.swaputility.fullbright", InputConstants.Type.KEYSYM, InputConstants.KEY_G, category
-        ));
-        toggleXrayKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-            "key.swaputility.xray", InputConstants.Type.KEYSYM, InputConstants.KEY_X, category
-        ));
-        toggleSpeedKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-            "key.swaputility.speed", InputConstants.Type.KEYSYM, InputConstants.KEY_V, category
-        ));
-        cycleSpeedModeKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-            "key.swaputility.speed_mode", InputConstants.Type.KEYSYM, InputConstants.KEY_B, category
-        ));
-
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
     }
 
     private void onClientTick(Minecraft client) {
-        while (openMenuKey.consumeClick()) {
-            client.setScreen(new ClickGuiScreen());
-        }
-
         if (client.player == null || client.level == null) {
             attackCooldownTicks = 0;
             return;
-        }
-
-        while (toggleKillAuraKey.consumeClick()) {
-            killAuraEnabled = !killAuraEnabled;
-            notifyChat(client, "KillAura: " + stateLabel(killAuraEnabled));
-        }
-        while (toggleFullBrightKey.consumeClick()) {
-            fullBrightEnabled = !fullBrightEnabled;
-            notifyChat(client, "FullBright: " + stateLabel(fullBrightEnabled));
-        }
-        while (toggleXrayKey.consumeClick()) {
-            xrayEnabled = !xrayEnabled;
-            client.levelRenderer.allChanged();
-            notifyChat(client, "X-Ray: " + stateLabel(xrayEnabled));
-        }
-        while (toggleSpeedKey.consumeClick()) {
-            speedHackEnabled = !speedHackEnabled;
-            notifyChat(client, "SpeedHack: " + stateLabel(speedHackEnabled) + " [" + speedMode.label + "]");
-        }
-        while (cycleSpeedModeKey.consumeClick()) {
-            speedMode = speedMode.next();
-            notifyChat(client, "SpeedMode: " + speedMode.label);
         }
 
         applySpeedHack(client.player);
@@ -141,13 +81,5 @@ public final class SwapUtilityClient implements ClientModInitializer {
             self.swing(InteractionHand.MAIN_HAND);
             attackCooldownTicks = 6;
         }
-    }
-
-    private static String stateLabel(boolean active) {
-        return active ? "ON" : "OFF";
-    }
-
-    private static void notifyChat(Minecraft client, String text) {
-        // Не проверено на 26.3: имя метода чата в Gui не подтверждено.
     }
 }
