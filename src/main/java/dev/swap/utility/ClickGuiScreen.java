@@ -36,7 +36,7 @@ public class ClickGuiScreen extends Screen {
 
         graphics.drawString(
             this.font,
-            "Клик или 1-4: вкл/выкл | 5: режим | Esc: закрыть",
+            "Esc: закрыть | Настройка ввода ждёт сигнатуры 26.3",
             left + 12,
             top + PANEL_H - 20,
             0xFFAAAAAA,
@@ -56,76 +56,6 @@ public class ClickGuiScreen extends Screen {
             enabled ? 0xFF55FF55 : 0xFFFF5555,
             true
         );
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
-            if (hitRow(mouseX, mouseY, top + 34)) {
-                SwapUtilityClient.killAuraEnabled = !SwapUtilityClient.killAuraEnabled;
-                return true;
-            }
-            if (hitRow(mouseX, mouseY, top + 56)) {
-                SwapUtilityClient.fullBrightEnabled = !SwapUtilityClient.fullBrightEnabled;
-                return true;
-            }
-            if (hitRow(mouseX, mouseY, top + 78)) {
-                toggleXray();
-                return true;
-            }
-            if (hitRow(mouseX, mouseY, top + 100)) {
-                SwapUtilityClient.speedHackEnabled = !SwapUtilityClient.speedHackEnabled;
-                return true;
-            }
-            if (hitRow(mouseX, mouseY, top + 126)) {
-                cycleSpeedMode();
-                return true;
-            }
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
-    }
-
-    private boolean hitRow(double mouseX, double mouseY, int rowY) {
-        return mouseX >= left + 8 && mouseX <= left + PANEL_W - 8 && mouseY >= rowY - 3 && mouseY <= rowY + 14;
-    }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        switch (keyCode) {
-            case 49 -> { // 1
-                SwapUtilityClient.killAuraEnabled = !SwapUtilityClient.killAuraEnabled;
-                return true;
-            }
-            case 50 -> { // 2
-                SwapUtilityClient.fullBrightEnabled = !SwapUtilityClient.fullBrightEnabled;
-                return true;
-            }
-            case 51 -> { // 3
-                toggleXray();
-                return true;
-            }
-            case 52 -> { // 4
-                SwapUtilityClient.speedHackEnabled = !SwapUtilityClient.speedHackEnabled;
-                return true;
-            }
-            case 53 -> { // 5
-                cycleSpeedMode();
-                return true;
-            }
-            default -> {
-                return super.keyPressed(keyCode, scanCode, modifiers);
-            }
-        }
-    }
-
-    private void toggleXray() {
-        SwapUtilityClient.xrayEnabled = !SwapUtilityClient.xrayEnabled;
-    }
-
-    private void cycleSpeedMode() {
-        if (SwapUtilityClient.speedMode != null) {
-            SwapUtilityClient.speedMode = SwapUtilityClient.speedMode.next();
-        }
     }
 
     @Override
