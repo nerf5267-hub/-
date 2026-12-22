@@ -4,11 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -59,7 +56,6 @@ public final class SwapUtilityClient implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
-        HudRenderCallback.EVENT.register(this::onHudRender);
     }
 
     private void onClientTick(Minecraft client) {
@@ -147,39 +143,11 @@ public final class SwapUtilityClient implements ClientModInitializer {
         }
     }
 
-    private void onHudRender(GuiGraphics graphics, net.minecraft.client.DeltaTracker deltaTracker) {
-        Minecraft client = Minecraft.getInstance();
-        if (client.player == null) {
-            return;
-        }
-
-        int x = 8;
-        int y = 8;
-        int line = 0;
-
-        graphics.drawString(client.font, "SwapUtility [26.3]", x, y + (line++ * 11), 0xFF55FFFF, true);
-        graphics.drawString(client.font, "KillAura (R): " + stateLabel(killAuraEnabled), x, y + (line++ * 11), color(killAuraEnabled), true);
-        graphics.drawString(client.font, "FullBright (G): " + stateLabel(fullBrightEnabled), x, y + (line++ * 11), color(fullBrightEnabled), true);
-        graphics.drawString(client.font, "X-Ray (X): " + stateLabel(xrayEnabled), x, y + (line++ * 11), color(xrayEnabled), true);
-        graphics.drawString(
-            client.font,
-            "Speed (V/B): " + stateLabel(speedHackEnabled) + " -> " + speedMode.label,
-            x,
-            y + (line++ * 11),
-            color(speedHackEnabled),
-            true
-        );
-    }
-
     private static String stateLabel(boolean active) {
         return active ? "ON" : "OFF";
     }
 
-    private static int color(boolean active) {
-        return active ? 0xFF55FF55 : 0xFFAAAAAA;
-    }
-
     private static void notifyChat(Minecraft client, String text) {
-        // Не проверено на 26.3: имя метода чата в Gui отличается от getChat().addMessage(...).
+        // Не проверено на 26.3: имя метода чата в Gui не подтверждено.
     }
 }
