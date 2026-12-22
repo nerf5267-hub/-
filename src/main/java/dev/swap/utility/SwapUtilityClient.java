@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.lwjgl.glfw.GLFW;
 
 public final class SwapUtilityClient implements ClientModInitializer {
     public static boolean fullBrightEnabled = false;
@@ -17,6 +18,7 @@ public final class SwapUtilityClient implements ClientModInitializer {
 
     private static final double KILL_AURA_RANGE = 4.2;
     private static int attackCooldownTicks = 0;
+    private static boolean rightShiftWasDown = false;
 
     @Override
     public void onInitializeClient() {
@@ -24,6 +26,8 @@ public final class SwapUtilityClient implements ClientModInitializer {
     }
 
     private void onClientTick(Minecraft client) {
+        handleRightShiftMenu(client);
+
         if (client.player == null || client.level == null) {
             attackCooldownTicks = 0;
             return;
@@ -33,12 +37,24 @@ public final class SwapUtilityClient implements ClientModInitializer {
         applyKillAura(client);
     }
 
+    private void handleRightShiftMenu(Minecraft client) {
+        if (client.getWindow() == null) {
+            return;
+        }
+        long handle = client.getWindow().handle();
+        boolean down = GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+        if (down && !rightShiftWasDown && client.screen == null) {
+            client.setScreen(new ClickGuiScreen());
+        }
+        rightShiftWasDown = down;
+    }
+
     private void applySpeedHack(Player player) {
         if (!speedHackEnabled) {
             return;
         }
         Vec3 delta = player.getDeltaMovement();
-        SpeedMode mode = speedMode;
+        SpeedMode mode = speedMode != null ? speedMode : SpeedMode.NORMAL;
         double factor = mode.multiplier;
         double nx = delta.x * factor;
         double nz = delta.z * factor;
