@@ -44,7 +44,7 @@ public final class SwapUtilityClient implements ClientModInitializer {
         double nx = delta.x * factor;
         double nz = delta.z * factor;
 
-        if (mode == SpeedMode.VERY_SLOW && (player.zza != 0.0f || player.xxa != 0.0f)) {
+        if ("VERY_SLOW".equals(mode.name()) && (player.zza != 0.0f || player.xxa != 0.0f)) {
             nx = Math.max(-0.03, Math.min(0.03, nx));
             nz = Math.max(-0.03, Math.min(0.03, nz));
         }
