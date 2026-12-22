@@ -1,8 +1,10 @@
 package dev.swap.utility;
 
+import java.lang.reflect.Method;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -17,6 +19,7 @@ public final class SwapUtilityClient implements ClientModInitializer {
 
     private static final double KILL_AURA_RANGE = 4.2;
     private static int attackCooldownTicks = 0;
+    private static boolean rightShiftWasDown = false;
 
     @Override
     public void onInitializeClient() {
@@ -24,6 +27,8 @@ public final class SwapUtilityClient implements ClientModInitializer {
     }
 
     private void onClientTick(Minecraft client) {
+        handleRightShiftMenu(client);
+
         if (client.player == null || client.level == null) {
             attackCooldownTicks = 0;
             return;
@@ -31,6 +36,57 @@ public final class SwapUtilityClient implements ClientModInitializer {
 
         applySpeedHack(client.player);
         applyKillAura(client);
+    }
+
+    private void handleRightShiftMenu(Minecraft client) {
+        boolean down = isRightShiftDown(client);
+        if (down && !rightShiftWasDown && client.screen == null) {
+            openScreen(client, new ClickGuiScreen());
+        }
+        rightShiftWasDown = down;
+    }
+
+    private boolean isRightShiftDown(Minecraft client) {
+        try {
+            Object window = client.getWindow();
+            if (window == null) {
+                return false;
+            }
+            long handle = extractWindowHandle(window);
+            if (handle == 0L) {
+                return false;
+            }
+            Class<?> glfwClass = Class.forName("org.lwjgl.glfw.GLFW");
+            Method glfwGetKey = glfwClass.getMethod("glfwGetKey", long.class, int.class);
+            int keyRightShift = glfwClass.getField("GLFW_KEY_RIGHT_SHIFT").getInt(null);
+            int glfwPress = glfwClass.getField("GLFW_PRESS").getInt(null);
+            Object state = glfwGetKey.invoke(null, handle, keyRightShift);
+            return state instanceof Integer code && code == glfwPress;
+        } catch (ReflectiveOperationException ignored) {
+            return false;
+        }
+    }
+
+    private long extractWindowHandle(Object window) throws ReflectiveOperationException {
+        for (String name : new String[] {"handle", "getWindow"}) {
+            try {
+                Method m = window.getClass().getMethod(name);
+                Object val = m.invoke(window);
+                if (val instanceof Long l) {
+                    return l;
+                }
+            } catch (NoSuchMethodException ignored) {
+            }
+        }
+        return 0L;
+    }
+
+    private void openScreen(Minecraft client, Screen screen) {
+        try {
+            Method m = client.getClass().getMethod("setScreen", Screen.class);
+            m.invoke(client, screen);
+        } catch (ReflectiveOperationException ignored) {
+        }
     }
 
     private void applySpeedHack(Player player) {
