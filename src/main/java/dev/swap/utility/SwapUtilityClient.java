@@ -1,5 +1,6 @@
 package dev.swap.utility;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -40,10 +41,25 @@ public final class SwapUtilityClient implements ClientModInitializer {
 
     private void handleRightShiftMenu(Minecraft client) {
         boolean down = isRightShiftDown(client);
-        if (down && !rightShiftWasDown && client.screen == null) {
+        if (down && !rightShiftWasDown && !hasOpenScreen(client)) {
             openScreen(client, new ClickGuiScreen());
         }
         rightShiftWasDown = down;
+    }
+
+    private boolean hasOpenScreen(Minecraft client) {
+        try {
+            Field field = client.getClass().getField("screen");
+            return field.get(client) != null;
+        } catch (ReflectiveOperationException ignored) {
+            try {
+                Field field = client.getClass().getDeclaredField("screen");
+                field.setAccessible(true);
+                return field.get(client) != null;
+            } catch (ReflectiveOperationException ignoredInner) {
+                return false;
+            }
+        }
     }
 
     private boolean isRightShiftDown(Minecraft client) {
