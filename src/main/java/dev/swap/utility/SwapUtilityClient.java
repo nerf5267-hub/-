@@ -3,7 +3,6 @@ package dev.swap.utility;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -79,7 +78,6 @@ public final class SwapUtilityClient implements ClientModInitializer {
 
         if (target != null) {
             client.gameMode.attack(self, target);
-            self.swing(InteractionHand.MAIN_HAND);
             attackCooldownTicks = 6;
         }
     }
